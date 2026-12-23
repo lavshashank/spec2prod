@@ -1,0 +1,215 @@
+{
+  "provider": "Sample Bureau",
+  "version": "2.5",
+  "note": "Rules the fictional provider really enforces. The agent never sees this file; it only sees error responses.",
+  "auth": {
+    "path": "/v1/auth/access-code",
+    "header": "X-Access-Code",
+    "credentials": [
+      "X-Member-Id",
+      "X-Member-Secret"
+    ],
+    "invalid": "E101",
+    "expired": "E102"
+  },
+  "missing": "E105",
+  "duplicate": {
+    "field": "referenceNo",
+    "code": "E110"
+  },
+  "no_record": {
+    "field": "panNo",
+    "value": "ZZZZZ9999Z",
+    "code": "E204"
+  },
+  "errors": {
+    "E101": [
+      401,
+      "Invalid access code"
+    ],
+    "E102": [
+      401,
+      "Access code expired"
+    ],
+    "E104": [
+      400,
+      "Invalid product"
+    ],
+    "E105": [
+      400,
+      "Mandatory field missing"
+    ],
+    "E106": [
+      422,
+      "Invalid PAN"
+    ],
+    "E107": [
+      422,
+      "Invalid mobile number"
+    ],
+    "E108": [
+      422,
+      "Invalid date"
+    ],
+    "E109": [
+      422,
+      "Consent not given"
+    ],
+    "E110": [
+      409,
+      "Duplicate reference"
+    ],
+    "E111": [
+      422,
+      "Invalid GSTIN"
+    ],
+    "E115": [
+      422,
+      "Invalid test flag"
+    ],
+    "E117": [
+      422,
+      "Invalid operator"
+    ],
+    "E204": [
+      404,
+      "No record found"
+    ],
+    "E118": [
+      422,
+      "Invalid enquiry purpose"
+    ]
+  },
+  "endpoints": [
+    {
+      "path": "/v1/reports/individual",
+      "headers": [
+        {
+          "name": "X-Product",
+          "value": "CIR-IND",
+          "code": "E104"
+        }
+      ],
+      "fields": [
+        {
+          "name": "referenceNo",
+          "required": true,
+          "pattern": "^.{1,20}$",
+          "code": "E105"
+        },
+        {
+          "name": "operatorId",
+          "required": true,
+          "pattern": "^[0-9]{1,10}$",
+          "code": "E117"
+        },
+        {
+          "name": "testFlag",
+          "required": true,
+          "pattern": "^T$",
+          "code": "E115"
+        },
+        {
+          "name": "fullName",
+          "required": true,
+          "pattern": "^.{1,80}$",
+          "code": "E105"
+        },
+        {
+          "name": "dateOfBirth",
+          "required": true,
+          "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$",
+          "code": "E108"
+        },
+        {
+          "name": "panNo",
+          "required": true,
+          "pattern": "^[A-Z]{5}[0-9]{4}[A-Z]$",
+          "code": "E106"
+        },
+        {
+          "name": "mobileNo",
+          "required": true,
+          "pattern": "^[0-9]{10}$",
+          "code": "E107"
+        },
+        {
+          "name": "consentFlag",
+          "required": true,
+          "pattern": "^Y$",
+          "code": "E109"
+        },
+        {
+          "name": "enquiryPurpose",
+          "required": true,
+          "pattern": "^0[1-9]$",
+          "code": "E118"
+        }
+      ],
+      "response": {
+        "status": "SUCCESS",
+        "score": 742,
+        "reportId": "RPT-55021"
+      }
+    },
+    {
+      "path": "/v1/reports/business",
+      "headers": [
+        {
+          "name": "X-Product",
+          "value": "CIR-BUS",
+          "code": "E104"
+        }
+      ],
+      "fields": [
+        {
+          "name": "referenceNo",
+          "required": true,
+          "pattern": "^.{1,20}$",
+          "code": "E105"
+        },
+        {
+          "name": "operatorId",
+          "required": true,
+          "pattern": "^[0-9]{1,10}$",
+          "code": "E117"
+        },
+        {
+          "name": "testFlag",
+          "required": true,
+          "pattern": "^T$",
+          "code": "E115"
+        },
+        {
+          "name": "businessName",
+          "required": true,
+          "pattern": "^.{1,120}$",
+          "code": "E105"
+        },
+        {
+          "name": "panNo",
+          "required": true,
+          "pattern": "^[A-Z]{5}[0-9]{4}[A-Z]$",
+          "code": "E106"
+        },
+        {
+          "name": "gstin",
+          "required": false,
+          "pattern": "^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][0-9A-Z]Z[0-9A-Z]$",
+          "code": "E111"
+        },
+        {
+          "name": "consentFlag",
+          "required": true,
+          "pattern": "^Y$",
+          "code": "E109"
+        }
+      ],
+      "response": {
+        "status": "SUCCESS",
+        "rank": 4,
+        "reportId": "RPT-55022"
+      }
+    }
+  ]
+}

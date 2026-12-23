@@ -1,0 +1,44 @@
+name: Build
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv run pytest -q
+  desktop:
+    if: github.event_name == 'workflow_dispatch'
+    needs: test
+    strategy:
+      matrix:
+        os: [macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: astral-sh/setup-uv@v6
+      - run: npm ci && npm run build
+        working-directory: web
+        shell: bash
+      - run: uv run --group desktop pyinstaller --noconfirm packaging/spec2prod.spec
+      - if: runner.os == 'macOS'
+        run: hdiutil create -volname Spec2Prod -srcfolder dist/Spec2Prod.app -ov -format UDZO dist/Spec2Prod.dmg
+      - if: runner.os == 'Windows'
+        run: |
+          choco install innosetup --no-progress -y
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" packaging\windows.iss
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Spec2Prod-${{ runner.os }}
+          path: |
+            dist/Spec2Prod.dmg
+            dist/Spec2Prod-Setup.exe
+          if-no-files-found: error

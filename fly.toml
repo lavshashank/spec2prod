@@ -1,0 +1,35 @@
+# fly.toml app configuration file generated for spec2prod on 2026-12-23T13:16:37+05:30
+#
+# See https://docs.fly.io/reference/configuration for information about how to use this file.
+#
+
+app = 'spec2prod'
+primary_region = 'sin'
+
+[build]
+[env]
+  SPEC2PROD_MODE = 'cloud'
+  GITHUB_APP_SLUG = 'spec2prod-app'
+
+[[mounts]]
+  source = 'data'
+  destination = '/data'
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = 'off'
+  min_machines_running = 1
+
+  [[http_service.checks]]
+    method = 'GET'
+    path = '/healthz'
+    interval = '30s'
+    timeout = '5s'
+    grace_period = '20s'
+    [http_service.checks.headers]
+      Host = 'spec2prod.fly.dev'
+
+[[vm]]
+  size = 'shared-cpu-1x'
+  memory = '1gb'

@@ -1,0 +1,14 @@
+.DS_Store
+.venv/
+__pycache__/
+.pytest_cache/
+.code-review-graph/
+dist/
+build/
+.env
+*.key
+*.db
+spec2prod/web/
+.fly/
+*.pem
+.env.*

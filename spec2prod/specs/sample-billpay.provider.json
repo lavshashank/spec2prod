@@ -1,0 +1,34 @@
+{
+  "provider": "Sample BillPay",
+  "note": "Rules the fictional provider really enforces. The agent never sees this file; it only sees error responses.",
+  "auth": { "path": "", "header": "", "credentials": ["X-Agent-Id", "X-Api-Key"], "invalid": "B01", "expired": "" },
+  "missing": "B02",
+  "duplicate": { "field": "requestId", "code": "B05" },
+  "no_record": { "field": "consumerNo", "value": "9999999999", "code": "B04" },
+  "errors": {
+    "B01": [401, "Invalid credentials"], "B02": [400, "Mandatory field missing"], "B03": [422, "Invalid biller"],
+    "B04": [404, "Bill not found"], "B05": [409, "Duplicate request"], "B06": [422, "Invalid payment mode"], "B07": [422, "Invalid amount"]
+  },
+  "endpoints": [
+    {
+      "path": "/v1/bills/fetch", "headers": [],
+      "fields": [
+        { "name": "requestId", "required": true, "pattern": "^.{1,20}$", "code": "B02" },
+        { "name": "billerId", "required": true, "pattern": "^[A-Z]{4}[0-9]{8}$", "code": "B03" },
+        { "name": "consumerNo", "required": true, "pattern": "^[0-9]{6,16}$", "code": "B04" }
+      ],
+      "response": { "status": "SUCCESS", "billAmount": 125050, "dueDate": "2027-01-10" }
+    },
+    {
+      "path": "/v1/bills/pay", "headers": [],
+      "fields": [
+        { "name": "requestId", "required": true, "pattern": "^.{1,20}$", "code": "B02" },
+        { "name": "billerId", "required": true, "pattern": "^[A-Z]{4}[0-9]{8}$", "code": "B03" },
+        { "name": "consumerNo", "required": true, "pattern": "^[0-9]{6,16}$", "code": "B04" },
+        { "name": "amount", "required": true, "pattern": "^[1-9][0-9]*$", "code": "B07" },
+        { "name": "paymentMode", "required": true, "pattern": "^(UPI|CASH|CARD)$", "code": "B06" }
+      ],
+      "response": { "status": "SUCCESS", "paymentId": "PAY-88017" }
+    }
+  ]
+}
