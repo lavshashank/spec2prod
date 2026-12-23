@@ -1,7 +1,9 @@
 """End-to-end tests with the offline engine and a scripted Claude. Nothing leaves the machine."""
 import json
+import tempfile
 import threading
 import time
+from pathlib import Path
 from types import SimpleNamespace as NS
 
 import pytest
@@ -87,16 +89,22 @@ def test_wrong_answers_are_corrected(api):
 @needs_sandbox
 def test_sandbox_blocks_network_and_home(tmp_path):
     m = offline.read(pdf.read(specgen.sample_billpay()))
-    (tmp_path / "uat").mkdir()
-    (tmp_path / "uat/run_uat.py").write_text(
-        "import json,os,urllib.request\nout={}\n"
-        "def t(n,f):\n try: f(); out[n]='allowed'\n except Exception as e: out[n]='blocked'\n"
-        "t('net',lambda:urllib.request.urlopen('http://1.1.1.1',timeout=3))\n"
-        "t('home',lambda:open(%r).read())\n"
-        "t('write',lambda:open('/tmp/spec2prod-escape','w'))\n"
-        "json.dump(out,open('uat/results.json','w'))\n" % str(config.Path.home() / ".zshrc"))
-    out, _ = sandbox.run_uat(tmp_path, m)
-    assert out["net"] == "blocked" and out["write"] == "blocked" and out["home"] == "blocked"
+    ws, escape = tmp_path / "run", tmp_path / "escape"
+    (ws / "uat").mkdir(parents=True)
+    with tempfile.NamedTemporaryFile("w", dir=Path.home(), prefix=".spec2prod-test-") as private:
+        private.write("private")
+        private.flush()
+        (ws / "uat/run_uat.py").write_text(
+            "import json,urllib.request\nout={}\n"
+            "def t(n,f):\n try: f(); out[n]='allowed'\n except Exception as e: out[n]='blocked'\n"
+            "t('net',lambda:urllib.request.urlopen('http://1.1.1.1',timeout=3))\n"
+            f"t('home',lambda:open({private.name!r}).read())\n"
+            f"t('write',lambda:open({str(escape)!r},'w'))\n"
+            "t('own',lambda:open('uat/mine','w'))\n"
+            "json.dump(out,open('uat/results.json','w'))\n")
+        out, _ = sandbox.run_uat(ws, m)
+    assert out["net"] == "blocked" and out["home"] == "blocked" and out["own"] == "allowed"
+    assert not escape.exists()  # Linux gives the run a private /tmp, so only the real folder shows whether a write got out
 
 
 def test_other_sites_cannot_use_the_local_server(api):

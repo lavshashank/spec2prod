@@ -39,6 +39,14 @@ The Python files are in `spec2prod/`. The dashboard and home page are in `web/` 
 ## What has and has not been proven
 
 - **Run end to end:** both samples, with the offline engine, which uses fixed rules and no AI. `uv run pytest` runs 23 tests.
+
+| Sample, offline engine | First run | After the agent's fix |
+| --- | --- | --- |
+| Sample Bureau 2.4 | 4 of 14 cases pass | 14 of 14, one fix |
+| Sample Bureau 2.4 again | 14 of 14, the fix was remembered | |
+| Sample Bureau 2.5 as a new version | 15 of 15. Lists 7 changes, 4 of which can break the client | |
+| Sample BillPay 1.1 | 8 of 10 | 10 of 10, one fix |
+
 - **Tested only with stand-ins so far:** the AI providers, changing an imported repo and opening its pull request, email, Slack, and web search for policies.
 - **Not built yet:** the Mac and Windows installers. The build files are in `packaging/`.
 - All specs, hosts, IDs and people in this repo are made up. A pass means the client satisfies the mock, not a real provider.
