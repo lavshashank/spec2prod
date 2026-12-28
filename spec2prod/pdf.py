@@ -38,7 +38,7 @@ def read(data: bytes, max_pages=200) -> list[Line]:
     except Exception as error:
         raise SpecError("This file could not be read as a PDF. Check that it opens and has no password.") from error
     if not lines:
-        raise SpecError("This PDF has no readable text. It may be a scan.")
+        raise SpecError("This PDF has no readable text. It may be a scan, which Spec2Prod cannot read yet. Upload a text-based PDF, or run OCR on the scan and save it as a searchable PDF first.")
     return lines
 
 

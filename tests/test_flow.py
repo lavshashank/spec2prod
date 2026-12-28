@@ -124,6 +124,24 @@ def test_bad_uploads_are_explained(api):
     assert r.status_code == 400 and "PDF" in r.json()["detail"]
 
 
+def test_scanned_pdf_upload_explains_how_to_continue(api):
+    # A valid PDF containing only a blank page has no text layer, like a scan.
+    from reportlab.pdfgen.canvas import Canvas
+    import io
+
+    content = io.BytesIO()
+    canvas = Canvas(content)
+    canvas.showPage()
+    canvas.save()
+    r = api.post("/api/runs", files={"file": ("scan.pdf", content.getvalue(), "application/pdf")})
+    assert r.status_code == 200
+    run = wait(api, r.json()["id"], "failed")
+    assert run["error"] == (
+        "This PDF has no readable text. It may be a scan, which Spec2Prod cannot read yet. "
+        "Upload a text-based PDF, or run OCR on the scan and save it as a searchable PDF first."
+    )
+
+
 def test_a_message_is_sent_once_and_only_in_auto_mode(api, monkeypatch):
     sent = []
 
